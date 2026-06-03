@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>113年臺灣遊蕩犬分析報告</title>
+    <!-- 引入 GSAP 核心、ScrollTrigger 插件與 Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #e67e22;
+            --secondary: #2c3e50;
+            --accent: #d35400;
+            --bg: #fdfaf6;
+            --card-bg: #ffffff;
+        }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); margin: 0; color: var(--secondary); overflow-x: hidden; }
+        
+        /* 頁首動畫設定 */
+        header { 
+            height: 60vh; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            color: white; text-align: center; clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+        }
+        h1 { font-size: 3.5rem; margin: 0; letter-spacing: 2px; }
+        .author { font-size: 1.2rem; margin-top: 10px; opacity: 0.8; }
+
+        .container { max-width: 1100px; margin: -50px auto 50px; padding: 0 20px; position: relative; z-index: 10; }
+        
+        /* 統計數字大卡片 */
+        .stat-banner { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 50px; 
+        }
+        .stat-card { 
+            background: var(--card-bg); padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-bottom: 5px solid var(--primary);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-10px); }
+        .stat-num { font-size: 3rem; font-weight: bold; color: var(--primary); display: block; }
+        .stat-label { font-size: 1.1rem; color: #7f8c8d; }
+
+        section { 
+            background: var(--card-bg); padding: 50px; border-radius: 25px; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.05); margin-bottom: 60px; opacity: 0; /* 預設隱藏供動畫觸發 */
+        }
+        h2 { border-left: 8px solid var(--primary); padding-left: 15px; margin-bottom: 30px; color: var(--secondary); }
+
+        .analysis-box { 
+            background: #fff8f0; border-radius: 12px; padding: 25px; margin-top: 30px; line-height: 1.8;
+            border: 1px dashed var(--primary);
+        }
+        canvas { width: 100% !important; max-height: 450px; }
+        footer { text-align: center; padding: 40px; color: #bdc3c7; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header id="hero">
+    <h1 id="main-title">臺灣遊蕩犬分析報告</h1>
+    <div class="author">製作人：蔡欣容</div>
+</header>
+
+<div class="container">
+    <!-- 關鍵數字區塊 -->
+    <div class="stat-banner">
+        <div class="stat-card">
+            <span class="stat-num" id="total-count">0</span>
+            <span class="stat-label">全國遊蕩犬總數</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num">臺南市</span>
+            <span class="stat-label">數量最高縣市</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num">臺東縣</span>
+            <span class="stat-label">密度最高縣市</span>
+        </div>
+    </div>
+
+    <!-- 前言區塊 -->
+    <section id="intro">
+        <h2>前言：數據下的生命足跡</h2>
+        <p>本報告聚焦於 113 年臺灣各縣市遊蕩犬分布現狀。透過數據視覺化，我們能更直觀地觀察到城鄉之間在動物福利與資源配置上的顯著差異。這不僅是數據的呈現，更是公共安全與動物保護政策制定的重要參考依據 [1, 2]。資料來源為農業部「動物保護資訊網」113 年最新調查與內政部 112 年人口統計 [2]。</p>
+    </section>
+
+    <!-- 圖表區塊 1 -->
+    <section class="chart-box">
+        <h2>各縣市數量排行榜 (Top 10)</h2>
+        <canvas id="countChart"></canvas>
+        <div class="analysis-box">
+            根據調查，<strong>全國遊蕩犬估計數為 141,584 隻 [2, 3]</strong>。其中以<strong>臺南市 (19,990 隻)</strong> 居首 [1, 3]，其次為嘉義縣 (16,944 隻) [2, 3]，顯示南部農業與城鄉交界處管理壓力巨大。
+        </div>
+    </section>
+
+    <!-- 圖表區塊 2 -->
+    <section class="chart-box">
+        <h2>每百人遊蕩犬數 (密度分析)</h2>
+        <canvas id="densityChart"></canvas>
+        <div class="analysis-box">
+            若以人口比例計算，<strong>臺東縣以每百人 4.04 隻遊蕩犬</strong>位居密度最高 [2]，而<strong>臺北市僅 0.08 隻</strong>為最低 [1]。這反映出高度都市化與遊蕩犬數量呈現負相關的特性。
+        </div>
+    </section>
+</div>
+
+<footer>資料來源：農業部動物保護資訊網 (113年度調查結果)</footer>
+
+<script>
+    // 註冊 GSAP 插件
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 數據準備 (來源：[3], [1], [2])
+    const topCounts = [
+        { name: "臺南市", val: 19990 }, { name: "嘉義縣", val: 16944 }, { name: "高雄市", val: 10200 },
+        { name: "屏東縣", val: 10024 }, { name: "新北市", val: 9982 }, { name: "南投縣", val: 9644 },
+        { name: "彰化縣", val: 9313 }, { name: "臺東縣", val: 8551 }, { name: "臺中市", val: 8542 },
+        { name: "桃園市", val: 7893 }
+    ];
+
+    const densityData = [
+        { name: "臺東縣", ratio: 4.04 }, { name: "嘉義縣", ratio: 3.50 }, { name: "花蓮縣", ratio: 2.20 },
+        { name: "南投縣", ratio: 2.02 }, { name: "苗栗縣", ratio: 1.38 }, { name: "屏東縣", ratio: 1.26 },
+        { name: "臺南市", ratio: 1.07 }, { name: "基隆市", ratio: 0.86 }, { name: "臺北市", ratio: 0.08 }
+    ];
+
+    // 1. 入場動畫：標題由上而下落入
+    gsap.from("#main-title", { y: -100, opacity: 0, duration: 1.5, ease: "bounce.out" });
+
+    // 2. 數字跑錶動畫 (全國總數：141,584)
+    gsap.to("#total-count", {
+        innerText: 141584,
+        duration: 2,
+        snap: { innerText: 1 },
+        ease: "power1.out"
+    });
+
+    // 3. 滾動觸發：區塊浮現
+    gsap.utils.toArray("section").forEach(section => {
+        gsap.to(section, {
+            scrollTrigger: {
+                trigger: section,
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            opacity: 1,
+            y: -30,
+            duration: 1,
+            ease: "power2.out"
+        });
+    });
+
+    // 4. 圖表渲染
+    const ctx1 = document.getElementById('countChart');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: topCounts.map(d => d.name),
+            datasets: [{
+                label: '估計數',
+                data: topCounts.map(d => d.val),
+                backgroundColor: 'rgba(230, 126, 34, 0.7)',
+                borderRadius: 10
+            }]
+        }
+    });
+
+    const ctx2 = document.getElementById('densityChart');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: densityData.map(d => d.name),
+            datasets: [{
+                label: '每百人比例',
+                data: densityData.map(d => d.ratio),
+                borderColor: '#d35400',
+                fill: true,
+                backgroundColor: 'rgba(211, 84, 0, 0.1)',
+                tension: 0.4
+            }]
+        }
+    });
+</script>
+</body>
+</html>
